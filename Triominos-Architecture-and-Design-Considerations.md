@@ -10,26 +10,26 @@ As I see it, we can represent the game by describing a Game, Board, Player, Tile
 
 **Game**: Gameplay is automated for the purpose of this study.  Gameplay is concluded as described in the rules.  A single round is represented at each run.  _At the moment, no recording of the gameplay is done, but this will be in a future version for analysis._
 There are 56 tiles in the game, all produced using the following programmatic method.  This method eliminates duplicate tiles, and also follows the original Pressman Toy Corporation design.  There have been others produced that change the order of a few of the tiles, but I like to stick with the original.  The generation I came up with is as follows:
-1. private void generateTiles() {
-1.      int id = 1 ;
-1.      int cStart ;
-1.      for (int a = 0; a <= 5; a++) {
-1.          for (int b = a; b <= 5; b++) {
-1.              if (a == 5) {
-1.                      cStart = 4;
-1.              } else if (a == 4 && b == 5) {
-1.                  continue;
-1.              } else {
-1.                  cStart = b;
-1.              }
-1.              for (int c = cStart; c <= 5; c++) {
-1.                  Tile tile = new Tile(a, b, c);
-1.                  tile.setId(id++);
-1.                  tiles.add(tile);
-1.              }
-1.          }
-1.      }
-1.  }
+* private void generateTiles() {
+*      int id = 1 ;
+*      int cStart ;
+*      for (int a = 0; a <= 5; a++) {
+*          for (int b = a; b <= 5; b++) {
+*              if (a == 5) {
+*                      cStart = 4;
+*              } else if (a == 4 && b == 5) {
+*                  continue;
+*              } else {
+*                  cStart = b;
+*              }
+*              for (int c = cStart; c <= 5; c++) {
+*                  Tile tile = new Tile(a, b, c);
+*                  tile.setId(id++);
+*                  tiles.add(tile);
+*              }
+*          }
+*      }
+*  }
 
 The above method produces the following valued Tiles.  The column and row headers are provided for clarity of how each Tile's corners are generated:
 The 56-pieces generated should match this table
