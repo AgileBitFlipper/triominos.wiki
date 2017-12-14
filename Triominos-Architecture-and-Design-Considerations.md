@@ -1,6 +1,6 @@
-The design of the game is the first step in setting up automated gameplay and finally pooling the results to start analyzing gameplay.  So, on to the design.
+The design of the game is the first step in setting up the automation and finally pooling the results to start analyzing gameplay.  So, on to the design.
 
-As I see it, we can represent the game by describing a Game, Board, Player, Tile, Face, and Choice objects.
+As I see it, we can represent the game by describing a Game, Round, Board, Player, Tile, Face, and Choice objects.  Additional supporting classes will be used to help automate, record, and analyze the results.
 * **Game** - Constructs, sets up and "plays" the game to conclusion.
 * **Round** - Each Game has a number of Rounds until a Player wins by scoring over 400 points.
 * **Board** - A two-dimension array, of 112 x 112 size, representing locations for Tiles to be played.  The board's tile locations alternate between UP and DOWN orientation for each NSEW adjacent position and same orientation for NE, NW, SE, SW positions.
