@@ -2,6 +2,7 @@ The design of the game is the first step in setting up automated gameplay and fi
 
 As I see it, we can represent the game by describing a Game, Board, Player, Tile, Face, and Choice objects.
 * Game - Constructs, sets up and "plays" the game to conclusion.
+* Round - Each Game has a number of Rounds until a Player wins by scoring over 400 points.
 * Board - A two-dimension array, of 112 x 112 size, representing locations for Tiles to be played.  The board's tile locations alternate between UP and DOWN orientation for each NSEW adjacent position and same orientation for NE, NW, SE, SW positions.
 * Player - A single player with a name, tray (for tiles in hand), and score.
 * Tile - A triangular game piece with a unique three-digit value, with each digit inscribed in a corner, moving in a clockwise fashion around the tile.
