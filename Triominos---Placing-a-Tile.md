@@ -9,9 +9,18 @@ As indicated earlier, the next tile to be placed is determined by matching a til
 ![Open Face Matching](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/facetoface_tests_for_placement.png)
 
 ## Corner Comparison
-Even when a matching face is found, a corner matching should also be performed to make sure that the every corner of the choice also matches placement on the board.  The diagram below shows how each corner is examined to determine if it matches each of matching corners of the adjacent tiles.
+Even when a matching face is found, a corner matching should also be performed to make sure that the every corner of the choice also matches placement on the board.  The diagram below shows how each corner is examined to determine if it matches each of matching corners of the adjacent tiles.  This comes into play most importantly when the third corner completes a bridge.
 
 ![Corner Comparison](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/corner_comparison_for_tile_placement.png)
+
 ## Hexagon
+When a tile is placed on the board, and that placement results in the completion of a hexagon, a bonus of 50 points is awarded to the player.  Determining if a placement completes a hexagon is challenging since each tile has the potential of completing up to three hexagons.  
+The following diagram shows the three possibilities.  The placement of 'Tile 10' (green) can complete the hexagon
+to the left (orange), to the right (purple), and the hexagon to the top (red).
+
+![Possible Hexagons](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_hexagons.png)
 
 ## Bridge
+When a tile is placed on the board, and that placement results in the completion of a bridge, a bonus of 40 points is awarded to the player.  Determining if a piece that is played completes a bridge can be seen in the image below.  Since a piece requires at least a single face to match, the easiest bridge would be composed of a single face and the opposite corner matching like 'Tile 13'.  Face BC on 'Tile 16' matches Face BC on 'Tile 13', and Corner A matches both Corner A on 'Tile 5' and Corner B on 'Tile 4'.  Since there is no adjacent tile on Face CA on 'Tile 13' this placement completes a bridge.
+
+![Hexagon and Bridge](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/hexagon_and_bridge.png)
