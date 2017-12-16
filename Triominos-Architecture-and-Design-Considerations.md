@@ -110,6 +110,8 @@ Board:
 |    |++=======+++/4   5\\5//5   1\\1//1   0\
 |    |+=========+ -- 55-- v -- 36-- v --  7-- 
 ```
+![Sample Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/tile_orientation_on_game_board.png)
+
 **Player**:  The players, for now, are all automated.  Each player has a name, a tray of tiles, a score, and the will to win!  The starting player is chosen following the Pressman rules, and the play continues in round-robin order from that player.
 As a player plays a tile on the board, the tile should be marked in some way to identify the user that played it.
 
