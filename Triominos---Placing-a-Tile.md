@@ -24,3 +24,5 @@ to the left (orange), to the right (purple), and the hexagon to the top (red).
 When a tile is placed on the board, and that placement results in the completion of a bridge, a bonus of 40 points is awarded to the player.  Determining if a piece that is played completes a bridge can be seen in the image below.  Since a piece requires at least a single face to match, the easiest bridge would be composed of a single face and the opposite corner matching like 'Tile 13'.  Face BC on 'Tile 16' matches Face BC on 'Tile 13', and Corner A matches both Corner A on 'Tile 5' and Corner B on 'Tile 4'.  Since there is no adjacent tile on Face CA on 'Tile 13' this placement completes a bridge.
 
 ![Hexagon and Bridge](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/hexagon_and_bridge.png)
+
+Determining if a bridge has occurred is a bit tricky, but do-able.  The diagram below should help.
