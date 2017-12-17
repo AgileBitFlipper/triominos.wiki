@@ -92,7 +92,7 @@ if ( ( bLeftFaceEmpty   && bAnchorBelow && bAnchorLeft  ) ||
 ```
 
 The checks for when the placed tile is in the upward orientation is similar, and looks something like the following:
-![Possible Hexagons - Up Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_bridge_up_orientation.png)
+![Possible Bridges - Up Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_bridge_up_orientation.png)
 ```
 boolean bMiddleFaceEmpty = (row < num_rows-1) && (pieceAtLocation(row + 1, col) == null);
 boolean bAnchorAbove =
@@ -116,11 +116,13 @@ if ( ( bLeftFaceEmpty   && bAnchorAbove && bAnchorLeft  ) ||
 ```
 
 ### Is It A Hexagon
-Likewise, the logic for determining if a hexagon is complete appears to be straightforward, but lengthy.  For this type of check, I thought it would be easier to think of each check in terms of the row and column offset from the tile placed.  The logic involved can be broken down as follows:
+The logic for determining if a hexagon is complete appears to be straightforward, but lengthy.  For this type of check, I thought it would be easier to think of each check in terms of the row and column offset from the tile placed.  The logic involved can be broken down as follows:
 
 * (Tile 9  and Tile 8  and Tile 13 and Tile 14 and Tile 15) or
 * (Tile 11 and Tile 12 and Tile 17 and Tile 16 and Tile 15) or
 * (Tile 9  and Tile 2  and Tile 3  and Tile 4  and Tile 11
+
+![Possible Hexagons - Upward Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_hexagons_up_orientation.png)
 
 For the tile being placed in an upward orientation, the code looks like the following:
 ```
@@ -164,7 +166,11 @@ if ( row > 1 ) {
 }
 ```
 
-Likewise, for a tile placed in a downward orientation, the check for hexagon completion can follow the code below:
+A very similar set of checks is performed if the tile is placed in the downward orientation.
+
+![Possible Hexagons - Downward Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_hexagons_down_orientation.png)
+
+A snippet of the code that checks for hexagon completions for a tile placed in a downward orientation can be seen below:
 
 ```
 int hexLRD[] = {  0,  0, -1, -1, -1 } ;
