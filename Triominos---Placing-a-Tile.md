@@ -25,4 +25,10 @@ When a tile is placed on the board, and that placement results in the completion
 
 ![Hexagon and Bridge](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/hexagon_and_bridge.png)
 
-Determining if a bridge has occurred is a bit tricky, but do-able.  The diagram below should help.
+Determining if a bridge has occurred is a bit tricky, but do-able.  The diagram below should help understand what is needed.  A bridge is complete for placing Tile 10 if at least one of the following is found to be true.
+
+* (( Tile 11 or Tile 12 or Tile 13 ) and ( Tile 2  or Tile 3  or Tile 4  ) and ( Face CA is empty )) 
+* (( Tile 2  or Tile 3  or Tile 4  ) and ( Tile 16 or Tile 15 or Tile 14 ) and ( Face AB is empty ))
+* (( Tile 16 or Tile 15 or Tile 14 ) and ( Tile 11 or Tile 12 or Tile 13 ) and ( Face BC is empty ))
+  
+![Determine If Piece Completes a Bridge](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/bridge_calculations.png)
