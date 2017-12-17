@@ -64,6 +64,10 @@ Likewise, a bridge is completed for placing Tile 10 in a downward orientation if
 
 ![Bridge In Downward Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_bridge_down_orientation.png)
 
+In the case of a downward played piece competing a hexagon, the image looks like the following with the code to follow shortly after.
+
+![Possible Hexagons - Down Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_bridge_down_orientation.png)
+
 Code-wise, when you take into consideration the possibility of the edges of the board impacting the placement of the tiles, this looks like the following:
 ```
 boolean bMiddleFaceEmpty = (row > 0 ) && (pieceAtLocation(row - 1, col) == null);
@@ -88,6 +92,7 @@ if ( ( bLeftFaceEmpty   && bAnchorBelow && bAnchorLeft  ) ||
 ```
 
 The checks for when the placed tile is in the upward orientation is similar, and looks something like the following:
+![Possible Hexagons - Up Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_bridge_up_orientation.png)
 ```
 boolean bMiddleFaceEmpty = (row < num_rows-1) && (pieceAtLocation(row + 1, col) == null);
 boolean bAnchorAbove =
