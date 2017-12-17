@@ -62,11 +62,9 @@ Likewise, a bridge is completed for placing Tile 10 in a downward orientation if
 * (( Tile 4  or Tile 16 or Tile 15 ) and ( Tile 14 or Tile 13 or Tile 9  ) and ( Face CA is empty ))
 * (( Tile 14 or Tile 13 or Tile 9  ) and ( Tile 12 or Tile 11 or Tile 2  ) and ( Face AB is empty ))
 
-![Bridge In Downward Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_bridge_down_orientation.png)
-
 In the case of a downward played piece competing a hexagon, the image looks like the following with the code to follow shortly after.
 
-![Possible Hexagons - Down Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_bridge_down_orientation.png)
+![Bridge In Downward Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_bridge_down_orientation.png)
 
 Code-wise, when you take into consideration the possibility of the edges of the board impacting the placement of the tiles, this looks like the following:
 ```
