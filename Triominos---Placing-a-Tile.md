@@ -55,12 +55,14 @@ A bridge is completed for placing Tile 10 in an upward orientation if at least o
 * (( Tile 2  or Tile 3  or Tile 4  ) and ( Tile 16 or Tile 15 or Tile 14 ) and ( Face AB is empty ))
 * (( Tile 16 or Tile 15 or Tile 14 ) and ( Tile 11 or Tile 12 or Tile 13 ) and ( Face BC is empty ))
   
-![Determine If Piece Completes a Bridge](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/bridge_calculations.png)
+![Bridge In Upward Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_bridge_up_orientation.png)
 
 Likewise, a bridge is completed for placing Tile 10 in a downward orientation if at least one of the following is found to be true:
 * (( Tile 12 or Tile 11 or Tile 2  ) and ( Tile 4  or Tile 16 or Tile 15 ) and ( Face BC is empty ))
 * (( Tile 4  or Tile 16 or Tile 15 ) and ( Tile 14 or Tile 13 or Tile 9  ) and ( Face CA is empty ))
 * (( Tile 14 or Tile 13 or Tile 9  ) and ( Tile 12 or Tile 11 or Tile 2  ) and ( Face AB is empty ))
+
+![Bridge In Downward Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_bridge_down_orientation.png)
 
 Code-wise, when you take into consideration the possibility of the edges of the board impacting the placement of the tiles, this looks like the following:
 ```
@@ -85,6 +87,33 @@ boolean bAnchorRight =
         ) ;
 if ( ( bLeftFaceEmpty   && bAnchorBelow && bAnchorLeft  ) ||
      ( bRightFaceEmpty  && bAnchorBelow && bAnchorRight ) ||
+     ( bMiddleFaceEmpty && bAnchorLeft  && bAnchorRight ) ) {
+    bCreatesABridge = true ;
+}
+```
+
+The checks for when the placed tile is in the upward orientation is similar, and looks something like the following:
+```
+boolean bMiddleFaceEmpty = (row < num_rows-1) && (pieceAtLocation(row + 1, col) == null);
+boolean bAnchorAbove =
+        (
+          ( ( col > 0 )          && ( row > 0 )          && ( pieceAtLocation(row-1, col-1) != null ) ) ||
+          (                         ( row > 0 )          && ( pieceAtLocation(row-1,col) != null ) ) ||
+          ( ( col < num_cols-1 ) && ( row > 0 )          && ( pieceAtLocation(row-1,col+1) != null ) ) ) ;
+boolean bAnchorLeft =
+        (
+          ( ( col > 1 )                                  && ( pieceAtLocation(row, col-2) != null ) ) ||
+          ( ( col > 1 )          && ( row < num_rows-1 ) && ( pieceAtLocation(row+1,col-2 ) != null ) ) ||
+          ( ( col > 0 )          && ( row < num_rows-1 ) && ( pieceAtLocation(row+1,col-1 ) != null ) )
+        ) ;
+boolean bAnchorRight =
+        (
+          ( ( col < num_cols-2 )                         && ( pieceAtLocation(row,col+2) != null ) ) ||
+          ( ( row < num_rows-1 ) && ( col < num_cols-2 ) && ( pieceAtLocation(row+1,col+2) != null ) ) ||
+          ( ( row < num_rows-1 ) && ( col < num_cols-1 ) && ( pieceAtLocation(row+1,col+1) != null ) )
+        ) ;
+if ( ( bLeftFaceEmpty   && bAnchorAbove && bAnchorLeft  ) ||
+     ( bRightFaceEmpty  && bAnchorAbove && bAnchorRight ) ||
      ( bMiddleFaceEmpty && bAnchorLeft  && bAnchorRight ) ) {
     bCreatesABridge = true ;
 }
