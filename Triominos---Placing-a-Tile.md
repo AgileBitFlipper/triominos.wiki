@@ -68,23 +68,18 @@ Code-wise, when you take into consideration the possibility of the edges of the 
 ```
 boolean bMiddleFaceEmpty = (row > 0 ) && (pieceAtLocation(row - 1, col) == null);
 boolean bAnchorBelow =
-        (
-           ( ( col > 0 )          && ( row < num_rows-1 ) && ( pieceAtLocation(row+1, col-1) != null ) ) ||
-           (                         ( row < num_rows-1 ) && ( pieceAtLocation(row+1,col) != null ) ) ||
-           ( ( col < num_cols-1 ) && ( row < num_rows-1 ) && ( pieceAtLocation(row+1,col+1) != null ) )
-        ) ;
+  ((( col > 0 )          && ( row < num_rows-1 ) && ( pieceAtLocation(row+1, col-1) != null ) ) ||
+    (                       ( row < num_rows-1 ) && ( pieceAtLocation(row+1,col) != null ) ) ||
+   (( col < num_cols-1 ) && ( row < num_rows-1 ) && ( pieceAtLocation(row+1,col+1) != null ) )) ;
 boolean bAnchorLeft =
-        (
-           ( ( col > 1 )                                  && ( pieceAtLocation(row, col-2) != null ) ) ||
-           ( ( col > 1 )          && ( row > 0 )          && ( pieceAtLocation(row-1,col-2 ) != null ) ) ||
-           ( ( col > 0 )          && ( row > 0 )          && ( pieceAtLocation(row-1,col-1 ) != null ) )
-        ) ;
+  ((( col > 1 )                                  && ( pieceAtLocation(row, col-2) != null ) ) ||
+   (( col > 1 )          && ( row > 0 )          && ( pieceAtLocation(row-1,col-2 ) != null ) ) ||
+   (( col > 0 )          && ( row > 0 )          && ( pieceAtLocation(row-1,col-1 ) != null ) )) ;
 boolean bAnchorRight =
-        (
-           ( ( col < num_cols-2 )                         && ( pieceAtLocation(row,col+2) != null ) ) ||
-           ( ( col < num_cols-2 ) && ( row > 0 )          && ( pieceAtLocation(row-1,col+2) != null ) ) ||
-           ( ( col < num_cols-1 ) && ( row > 0 )          && ( pieceAtLocation(row-1,col+1) != null ) )
-        ) ;
+  ((( col < num_cols-2 )                         && ( pieceAtLocation(row,col+2) != null ) ) ||
+   (( col < num_cols-2 ) && ( row > 0 )          && ( pieceAtLocation(row-1,col+2) != null ) ) ||
+   (( col < num_cols-1 ) && ( row > 0 )          && ( pieceAtLocation(row-1,col+1) != null ) )) ;
+
 if ( ( bLeftFaceEmpty   && bAnchorBelow && bAnchorLeft  ) ||
      ( bRightFaceEmpty  && bAnchorBelow && bAnchorRight ) ||
      ( bMiddleFaceEmpty && bAnchorLeft  && bAnchorRight ) ) {
@@ -96,22 +91,18 @@ The checks for when the placed tile is in the upward orientation is similar, and
 ```
 boolean bMiddleFaceEmpty = (row < num_rows-1) && (pieceAtLocation(row + 1, col) == null);
 boolean bAnchorAbove =
-        (
-          ( ( col > 0 )          && ( row > 0 )          && ( pieceAtLocation(row-1, col-1) != null ) ) ||
-          (                         ( row > 0 )          && ( pieceAtLocation(row-1,col) != null ) ) ||
-          ( ( col < num_cols-1 ) && ( row > 0 )          && ( pieceAtLocation(row-1,col+1) != null ) ) ) ;
+  ((( col > 0 )          && ( row > 0 )          && ( pieceAtLocation(row-1, col-1) != null ) ) ||
+   (                        ( row > 0 )          && ( pieceAtLocation(row-1,col) != null ) ) ||
+   (( col < num_cols-1 ) && ( row > 0 )          && ( pieceAtLocation(row-1,col+1) != null ) ) ) ;
 boolean bAnchorLeft =
-        (
-          ( ( col > 1 )                                  && ( pieceAtLocation(row, col-2) != null ) ) ||
-          ( ( col > 1 )          && ( row < num_rows-1 ) && ( pieceAtLocation(row+1,col-2 ) != null ) ) ||
-          ( ( col > 0 )          && ( row < num_rows-1 ) && ( pieceAtLocation(row+1,col-1 ) != null ) )
-        ) ;
+  ((( col > 1 )                                  && ( pieceAtLocation(row, col-2) != null ) ) ||
+   (( col > 1 )          && ( row < num_rows-1 ) && ( pieceAtLocation(row+1,col-2 ) != null ) ) ||
+   (( col > 0 )          && ( row < num_rows-1 ) && ( pieceAtLocation(row+1,col-1 ) != null ) )) ;
 boolean bAnchorRight =
-        (
-          ( ( col < num_cols-2 )                         && ( pieceAtLocation(row,col+2) != null ) ) ||
-          ( ( row < num_rows-1 ) && ( col < num_cols-2 ) && ( pieceAtLocation(row+1,col+2) != null ) ) ||
-          ( ( row < num_rows-1 ) && ( col < num_cols-1 ) && ( pieceAtLocation(row+1,col+1) != null ) )
-        ) ;
+  ((( col < num_cols-2 )                         && ( pieceAtLocation(row,col+2) != null ) ) ||
+   (( row < num_rows-1 ) && ( col < num_cols-2 ) && ( pieceAtLocation(row+1,col+2) != null ) ) ||
+   (( row < num_rows-1 ) && ( col < num_cols-1 ) && ( pieceAtLocation(row+1,col+1) != null ) )) ;
+
 if ( ( bLeftFaceEmpty   && bAnchorAbove && bAnchorLeft  ) ||
      ( bRightFaceEmpty  && bAnchorAbove && bAnchorRight ) ||
      ( bMiddleFaceEmpty && bAnchorLeft  && bAnchorRight ) ) {
@@ -120,6 +111,92 @@ if ( ( bLeftFaceEmpty   && bAnchorAbove && bAnchorLeft  ) ||
 ```
 
 ### Is It A Hexagon
-Likewise, the logic for determining if a hexagon is complete appears to be straightforward, but lengthy.  The logic involved can be broken down as follows:
+Likewise, the logic for determining if a hexagon is complete appears to be straightforward, but lengthy.  For this type of check, I thought it would be easier to think of each check in terms of the row and column offset from the tile placed.  The logic involved can be broken down as follows:
 
-* (
+* (Tile 9  and Tile 8  and Tile 13 and Tile 14 and Tile 15) or
+* (Tile 11 and Tile 12 and Tile 17 and Tile 16 and Tile 15) or
+* (Tile 9  and Tile 2  and Tile 3  and Tile 4  and Tile 11
+
+For the tile being placed in an upward orientation, the code looks like the following:
+```
+int hexLRD[] = {  0,  0,  1,  1, 1 } ;
+int hexLCD[] = { -1, -2, -2, -1, 0 } ;
+int hexRRD[] = {  1,  1,  1,  0, 0 } ;
+int hexRCD[] = {  0,  1,  2,  2, 1 } ;
+int hexARD[] = {  0, -1, -1, -1, 0 } ;
+int hexACD[] = { -1, -1,  0,  1, 1 } ;
+
+if ( row < num_rows-1 ) {
+  if ( col > 1 ) {
+    bULHexagon = true ;
+    // hexagon left
+    for ( int i=0; i<5; i++ ) {
+      bULHexagon &= ( pieceAtLocation(row + hexLRD[i],col + hexLCD[i]) != null ) ;
+    }
+    if ( bULHexagon )
+      Log.Info("  Completed hexagon with Up-Left orientation!");
+  }
+  if ( col < num_cols-2 ) {
+    URHexagon = true ;
+    // hexagon right
+    for ( int i=0; i<5; i++ ) {
+      bURHexagon &= ( pieceAtLocation(row + hexRRD[i],col + hexRCD[i]) != null ) ;
+    }
+    if ( bURHexagon )
+      Log.Info("  Completed hexagon with Up-Right orientation!");
+  }
+}
+if ( row > 1 ) {
+  if ( col > 1 && col < num_cols - 1 ) {
+    bUMHexagon = true ;
+    // hexagon above
+    for ( int i=0; i<5; i++ ) {
+      bUMHexagon &= ( pieceAtLocation(row + hexARD[i],col + hexACD[i]) != null ) ;
+    }
+  }
+  if ( bUMHexagon )
+     Log.Info("  Completed hexagon with Up-Middle orientation!");
+}
+```
+
+Likewise, for a tile placed in a downward orientation, the check for hexagon completion can follow the code below:
+
+```
+int hexLRD[] = {  0,  0, -1, -1, -1 } ;
+int hexLCD[] = { -1, -2, -2, -1,  0 } ;
+int hexRRD[] = { -1, -1, -1,  0,  0 } ;
+int hexRCD[] = {  0,  1,  2,  2,  1 } ;
+int hexARD[] = {  0, +1, +1, +1,  0 } ;
+int hexACD[] = { -1, -1,  0,  1,  1 } ;
+if ( row > 0 ) {
+  if ( col > 1 ) {
+    bDLHexagon = true ;
+    // hexagon left
+    for ( int i=0; i<5; i++ ) {
+      bDLHexagon &= ( pieceAtLocation(row + hexLRD[i],col + hexLCD[i]) != null ) ;
+    }
+    if ( bDLHexagon )
+        Log.Info("  Completed hexagon with Down-Left orientation!");
+  }
+  if ( col < num_cols-2 ) {
+    bDRHexagon = true ;
+    // hexagon right
+    for ( int i=0; i<5; i++ ) {
+      bDRHexagon &= ( pieceAtLocation(row + hexRRD[i],col + hexRCD[i]) != null ) ;
+    }
+    if ( bDRHexagon )
+      Log.Info("  Completed hexagon with Down-Right orientation!");
+  }
+}
+if ( row < num_rows-1 ) {
+  if ( col > 1 && col < num_cols - 1 ) {
+    bDMHexagon = true ;
+    // hexagon below
+    for ( int i=0; i<5; i++ ) {
+      bDMHexagon &= ( pieceAtLocation(row + hexARD[i],col + hexACD[i]) != null ) ;
+    }
+    if ( bDMHexagon )
+      Log.Info("  Completed hexagon with Down-Middle orientation!");
+  }
+}
+```
