@@ -74,10 +74,10 @@ For example, '0-1-2' describes a tile that looks like the following in both the 
    ---------    ---------       \0/       ---------
      model         UP           DOWN     UP - 120 rot
 ```
-![Adjacent Tile Comparison](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/adjacent_tile_face_comparison.png)
+![Adjacent Tile Comparison](https://github.com/AgileBitFlipper/triominos/blob/develop/images/adjacent_tile_face_comparison.png)
 
 **Face**:  A face is described by the corner values of a side of the Tile.  The face's values are always described in clockwise order, and they are always in the frame of reference of the viewer of the board.  Left face faces left, right face faces right, and middle face faces up or down depending on the orientation of the Tile.  In the example above, the UP oriented tile's left face would be described by '2-0' and the DOWN oriented tile's left face would be '0-1'.  Note, that these two tiles are the same tile in two different orientations.  The tiles could also be rotated by 120 or 240 degrees, thus changing the left, right and middles faces again.
-![Face to Face Comparison](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/facetoface_tests_for_placement.png)
+![Face to Face Comparison](https://github.com/AgileBitFlipper/triominos/blob/develop/images/facetoface_tests_for_placement.png)
 
 **Board**:  The board is currently 112x112 as there are 56 tiles.  If the gameplay could go in a single direction playing all of the tiles, this board could accommodate the situation.  I'm sure after analysis this board could be shrunk considerably as all gameplay rarely goes even 10 tiles from center.  Gameplay starts with the first piece being played at (56,56).
 It doesn't make much sense to display the full board, so display is dynamic with the code "zooming" to the smallest displayable X,Y representation of the board.  An example can be seen below.
@@ -110,7 +110,7 @@ Board:
 |    |++=======+++/4   5\\5//5   1\\1//1   0\
 |    |+=========+ -- 55-- v -- 36-- v --  7-- 
 ```
-![Sample Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/tile_orientation_on_game_board.png)
+![Sample Orientation](https://github.com/AgileBitFlipper/triominos/blob/develop/images/tile_orientation_on_game_board.png)
 
 **Player**:  The players, for now, are all automated.  Each player has a name, a tray of tiles, a score, and the will to win!  The starting player is chosen following the Pressman rules, and the play continues in round-robin order from that player.
 As a player plays a tile on the board, the tile should be marked in some way to identify the user that played it.
