@@ -1,0 +1,62 @@
+Now that we have successfully designed and created the game of triominos, it comes time to start recording key events so we can analyze our gameplay.  By recording key events, we can ingest them into our favorite analysis tool and start doing the real work.  Eventually, we can use this data to help train our AI to play a "smarter" game to achieve whatever goals we set.  But, for now, let's just work on getting the key events recorded and primed for consumption.
+I think it will also be a lot of fun to look at statistics like:
+* How often a tile is chosen in setup.
+* The average number of plays in a round.
+* How often a location on a board is used (heat map)
+* How often a tile is drawn.
+* How often a tile is played.
+* How often the starting player wins.
+* Which tile is started with most often.
+and many, many more things we can think of!  The bottom line, we need this data in order to get there.
+
+# EventManager
+In order for us to handle the creation and collection of Events, we need to have a class that can manage them.  So, we create an EventManager to record the events of each and every Game that we play.  Since each Game could contain multiple Rounds, I think it best to record each Game into a separate data file.
+## Object Serialization
+Java has a really great way to serialize objects and prepare them to be written to a file.  The key is to have the class implement Serializable.  That permits the Event class to be written to a file and read back in as an Event.  ## Event Object Stream
+When a file stream is opened for write, and objects are written to the object stream, a header is written to the file that defines the class version that was used, and where the stream starts.  This permits us to only write a single stream to a file and not append to it.  So, the EventManager needs to be able to create a unique file for each Game.  I'm using the file pattern "events_<hash>.ser", where "<hash>" is a filename hash to provide uniqueness to the file's name.
+## Event Queue
+The final piece of the puzzle needs to be the Event queue.  This queue holds all of the events per Game, and writes them out at the conclusion of the Game.  That way, each file will contain the entire set of events recorded per Game.
+
+# EventType
+Each and every event we record needs to have a specific type; we need to know the difference between the start of a game, the start of a round, and the placement of a tile.  For now, we are going to setup a basic set of event types and from there, as needed we can expand them.  Adding any event types in the future _will_ impact the ability to read older serialized event files, but the goal here is to progress forward.  So on we go!  Here are the current event types I'm thinking of:
+* START_A_GAME - indicates the start of a game
+* START_A_ROUND - indicates the start of a round within a game
+* SETUP_PLAYERS - indicates when we setup the players for each game
+* GENERATE_TILES - indicates when we generated the tiles for each game
+* SHUFFLE_TILES - indicates when we shuffled the tiles for each game
+* SETUP_PLAYER_TRAY - indicates when we setup a player's tray
+* HIGHEST_TILE_START - indicates when and which 'highest' tile was played
+* TRIPLE_ZERO_BONUS - indicates when and which 'zero-triplet' tile was played
+* TRIPLE_PLAY_BONUS - indicates when and which 'triplet' tile was played
+* DRAW_A_TILE - indicates when a tile was drawn from the pool and by whom
+* PLACE_A_TILE - indicates when a tile was placed on the board
+* FAIL_CORNER_TEST - indicates when a chosen tile fails the corner test
+* CREATE_A_HEXAGON - indicates when a placed tile completes a hexagon
+* CREATE_A_BRIDGE - indicates when a placed tile completes a bridge
+* WIN_A_ROUND_BY_EMPTY_TRAY - indicates when a round is won by a player with an empty tray
+* WIN_A_ROUND_BY_FEWEST_TILES - indicates when a round is won by a player with the fewest tiles
+* WIN_A_GAME - indicates when a game is won by a player
+* END_A_ROUND - indicates when a round is completed
+* END_A_GAME - indicates when a game is completed
+
+# Event
+The actual makeup of an Event needs to be as thorough as we can to make sure that all event data is expressed.  The Event class itself needs to implement the Serializable interface so that the class instance can be written to the "event_<hash>.ser" file.  We can be as detailed as we need, and can even get crazy and put in too much information.  So, for now, let's just minimize the data in the Event class.  Here is the list:
+* Date eventDateTime
+* EventType type
+* Player player
+* Tile tile
+* int game
+* int round
+* int row
+* int col
+* int score
+* int startBonus
+* boolean startingMove
+* boolean completedAHexagon
+* boolean completedABridge
+* boolean endOfRound
+* boolean endOfGame
+
+Any time-bash analysis would need to know the exact moment of an event, so we added the 'eventDateTime' for an Event.  
+
+# ELK Stack
