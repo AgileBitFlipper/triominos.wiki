@@ -10,12 +10,12 @@ The choice of (56,56) as the starting location is solely based on the possible g
 ## Face Comparison
 As indicated earlier, the next tile to be placed is determined by matching the face of a tile in a player's tray to any open face on a tile on the board.  The following diagram demonstrates how faces are examined to find a match.  A face match is determined by comparing the matching corners from two adjacent tiles.  Every open face on the board is tried against every face on each tile in the Player's tray.  If a match is found, a score is determined for the placement of that tile, and that choice is kept in a list of all the other matches.  The match with the highest score is chosen and played.
 
-![Open Face Matching](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/facetoface_tests_for_placement.png)
+![Open Face Matching](https://github.com/AgileBitFlipper/triominos/blob/develop/images/facetoface_tests_for_placement.png)
 
 ### Corner Comparison
 Even when a matching face is found, it doesn't guarantee a fit on the board.  A corner matching should also be performed to make sure that the every corner of the choice also matches any adjacent tiles when placed on the board.  The diagram below shows how each corner is examined to determine if it matches each of matching corners of the adjacent tiles.  This comes into play most importantly when the third corner completes a bridge.
 
-![Corner Comparison](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/corner_comparison_for_tile_placement.png)
+![Corner Comparison](https://github.com/AgileBitFlipper/triominos/blob/develop/images/corner_comparison_for_tile_placement.png)
 
 ## Scoring
 The scoring of a tile is based on a few factors.  The first is the base value of the tile.  This is determined by adding up the values of each corner of the tile being placed.  In the case of Tile '2-3-4' the value would be '2+3+4' or '9'.  Next, there is a check to see if the player earned bonus points because of the placement of the new tile.  Bonuses can occur when the tile played creates a Hexagon, a Bridge, or it is the last tile played from the Player's tray.
@@ -26,14 +26,13 @@ The following diagram shows the three possibilities.  The placement of 'Tile 10'
 to the left (orange), to the right (purple), and the hexagon to the top (red).
 _Internally, the pattern to test for the creation of a hexagon is straight forward, but it is lengthy.  Since the orientation of a played piece impacts the set of checks that need to be made, it can get a bit unwieldy at times.  But, I'll endeavor to make it seem simple.  We'll discuss more of this later._
 
-![Possible Hexagons](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_hexagons.png)
+![Possible Hexagons](https://github.com/AgileBitFlipper/triominos/blob/develop/images/possible_hexagons.png)
 
 ## Bridge
 When a tile is placed on the board, and that placement results in the completion of a bridge, a bonus of 40 points is awarded to the player.  Determining if a piece that is played completes a bridge can be seen in the image below.  Since a piece requires at least a single face to match, the easiest bridge would be composed of a single face and the opposite corner matching like 'Tile 13'.  Face BC on 'Tile 16' matches Face BC on 'Tile 13', and Corner A matches both Corner A on 'Tile 5' and Corner B on 'Tile 4'.  Since there is no adjacent tile on Face CA on 'Tile 13' this placement completes a bridge.  
 _The calculations to determine if a bridge is created is a bit more complicated than that of a hexagon.  But it is just about a lengthy.  Again, we'll discuss more about the logic to determine if a bridge is created later._
 
-![Hexagon and Bridge](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/hexagon_and_bridge.png)
-
+![Hexagon and Bridge](https://github.com/AgileBitFlipper/triominos/blob/develop/images/hexagon_and_bridge.png)
 ## End of Round
 As stated earlier, the end of a round is triggered if no player can play a tile, or is a player plays all of the tiles in their tray.  The winning player is chosen based on an empty tray, or the fewest tiles in their tray in the case of an impasse.  The winner by empty tray earns a bonus as well as the spoils of all the points for each tile in the other players' trays.  The winner by impasse only receives the points from tiles in other players' trays.
 
@@ -55,7 +54,7 @@ A bridge is completed for placing Tile 10 in an upward orientation if at least o
 * (( Tile 2  or Tile 3  or Tile 4  ) and ( Tile 16 or Tile 15 or Tile 14 ) and ( Face AB is empty ))
 * (( Tile 16 or Tile 15 or Tile 14 ) and ( Tile 11 or Tile 12 or Tile 13 ) and ( Face BC is empty ))
   
-![Bridge In Upward Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_bridge_up_orientation.png)
+![Bridge In Upward Orientation](https://github.com/AgileBitFlipper/triominos/blob/develop/images/possible_bridge_up_orientation.png)
 
 Likewise, a bridge is completed for placing Tile 10 in a downward orientation if at least one of the following is found to be true:
 * (( Tile 12 or Tile 11 or Tile 2  ) and ( Tile 4  or Tile 16 or Tile 15 ) and ( Face BC is empty ))
@@ -64,7 +63,7 @@ Likewise, a bridge is completed for placing Tile 10 in a downward orientation if
 
 In the case of a downward played piece competing a hexagon, the image looks like the following with the code to follow shortly after.
 
-![Bridge In Downward Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_bridge_down_orientation.png)
+![Bridge In Downward Orientation](https://github.com/AgileBitFlipper/triominos/blob/develop/images/possible_bridge_down_orientation.png)
 
 Code-wise, when you take into consideration the possibility of the edges of the board impacting the placement of the tiles, this looks like the following:
 ```
@@ -90,7 +89,7 @@ if ( ( bLeftFaceEmpty   && bAnchorBelow && bAnchorLeft  ) ||
 ```
 
 The checks for when the placed tile is in the upward orientation is similar, and looks something like the following:
-![Possible Bridges - Up Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_bridge_up_orientation.png)
+![Possible Bridges - Up Orientation](https://github.com/AgileBitFlipper/triominos/blob/develop/images/possible_bridge_up_orientation.png)
 ```
 boolean bMiddleFaceEmpty = (row < num_rows-1) && (pieceAtLocation(row + 1, col) == null);
 boolean bAnchorAbove =
@@ -120,7 +119,7 @@ The logic for determining if a hexagon is complete appears to be straightforward
 * (Tile 11 and Tile 12 and Tile 17 and Tile 16 and Tile 15) or
 * (Tile 9  and Tile 2  and Tile 3  and Tile 4  and Tile 11
 
-![Possible Hexagons - Upward Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_hexagons_up_orientation.png)
+![Possible Hexagons - Upward Orientation](https://github.com/AgileBitFlipper/triominos/blob/develop/images/possible_hexagons_up_orientation.png)
 
 For the tile being placed in an upward orientation, the code looks like the following:
 ```
@@ -166,7 +165,7 @@ if ( row > 1 ) {
 
 A very similar set of checks is performed if the tile is placed in the downward orientation.
 
-![Possible Hexagons - Downward Orientation](https://github.com/AgileBitFlipper/triominos/blob/rounds/images/possible_hexagons_down_orientation.png)
+![Possible Hexagons - Downward Orientation](https://github.com/AgileBitFlipper/triominos/blob/develop/images/possible_hexagons_down_orientation.png)
 
 A snippet of the code that checks for hexagon completions for a tile placed in a downward orientation can be seen below:
 
