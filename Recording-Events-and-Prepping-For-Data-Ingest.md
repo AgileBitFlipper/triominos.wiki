@@ -63,4 +63,4 @@ Any time-bash analysis would need to know the exact moment of an event, so we ad
 We could decide to manually collect and analyze the data.  Since we wrote the file records, we know how to read and process them.  However, serial files aren't really the best way to query large amounts of data.  We could use a database, like NoSQL, SQL, Couchbase, or other.  But, I'm thinking we could use the ELK stack; Elasticsearch, Logstash, and Kibana.  There are a lot of articles on just how to get the ELK stack up and running on your platform of choice, but I'm leaning toward setting up the stack on a RHEL OS Docker container.
 
 # ELK Stack
-<work in progress>
+The best way to setup ELK is to let someone else take care of it for us.  In this case, we can use a pre-defined docker images that has ELK already setup on it.  The following link, [ELK Stack on Docker](https://elk-docker.readthedocs.io), provides documentation on how to download and setup this image.
