@@ -41,22 +41,26 @@ Each and every event we record needs to have a specific type; we need to know th
 
 # Event
 The actual makeup of an Event needs to be as thorough as we can to make sure that all event data is expressed.  The Event class itself needs to implement the Serializable interface so that the class instance can be written to the "event_<hash>.ser" file.  We can be as detailed as we need, and can even get crazy and put in too much information.  So, for now, let's just minimize the data in the Event class.  Here is the list:
-* Date eventDateTime
-* EventType type
-* Player player
-* Tile tile
-* int game
-* int round
-* int row
-* int col
-* int score
-* int startBonus
-* boolean startingMove
-* boolean completedAHexagon
-* boolean completedABridge
-* boolean endOfRound
-* boolean endOfGame
+* **Date** eventDateTime - the date and time of the event
+* **EventType** type - the type of the event record
+* **Player** player - the player (context specific)
+* **Tile** tile - the tile (context specific)
+* **int** game - the game number (relevant when more than one game in a run)
+* **int** round - the round within the game
+* **int** row - the row (context specific)
+* **int** col - the column (context specific)
+* **int** score - the score (context specific)
+* **int** startBonus - the start bonus (if one - context specific)
+* **boolean** startingMove - is this record the starting move (context specific)
+* **boolean** completedAHexagon - does this move complete a hexagon (context specific)
+* **boolean** completedABridge - does this move complete a bridge (context specific)
+* **boolean** endOfRound - does this record represent the end of a round
+* **boolean** endOfGame - does this record represent the end of a game
 
-Any time-bash analysis would need to know the exact moment of an event, so we added the 'eventDateTime' for an Event.  
+Any time-bash analysis would need to know the exact moment of an event, so we added the 'eventDateTime' for an Event.  The other fields need the type field to provide context; not all Event records will use all fields.  For example, the Tile field will only be active when we log an Event that would utilize a Tile object.  Eventually, the Event class should be able to handle the context similar to the way that the Command Line processor handles command line options.  But for now, we'll handle the context manually.
+
+# Analyzing the Data
+We could decide to manually collect and analyze the data.  Since we wrote the file records, we know how to read and process them.  However, serial files aren't really the best way to query large amounts of data.  We could use a database, like NoSQL, SQL, Couchbase, or other.  But, I'm thinking we could use the ELK stack; Elasticsearch, Logstash, and Kibana.  There are a lot of articles on just how to get the ELK stack up and running on your platform of choice, but I'm leaning toward setting up the stack on a RHEL OS Docker container.
 
 # ELK Stack
+<work in progress>
