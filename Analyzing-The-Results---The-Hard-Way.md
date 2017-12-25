@@ -149,107 +149,51 @@ Here is a small list of queries that I've implemented programmatically in the tr
 * How many times has a Tile been used to start a Round?
 * What is the average number of tiles played in a Round?
 * What is the highest number of tiles played in a Round?
-# What Does A Hard-Coded Query With POJO Event Files Look Like
-To properly analyze the Event data, we first have to ingest it.  The easiest way to do this is find all Event POJO files, load up each one, and scan for the needed data one Event at a time.  When you encounter an Event that you are interested in, you collect the necessary data from it, and queue it up for later.
-Queries can be performed in two different ways; process each individually, or process them together but only show the ones that you desire.  After trying both ways, I have chosen to move forward with the latter, and some code snippets are shown below.  I've chosen to implement the queries mentioned above, and this is the code that is needed to collect the raw data.
+# Sorting Our Results
+One thing we can't do with a HashMap is produce a sorted output.  A HashMap doesn't guarantee the order in which the Objects are provided.  That being the case, we do have the ability to move the HashMap into a sorted TreeMap, we just need to do some magic to make it happen.  Since we have more than one type of Event data we need to sort for our queries, we need to have a more Generic way to handle our HashMaps.  For example, we want to show data for Players as well as Tiles.  Fortunately for us, Java has a way for us to establish a Comparator when converting the HashMap data into a TreeMap.  Here is an example of a generic comparator that we can use to move from a HashMap<Player,Integer> to a TreeMap<Player,Integer> as well as a HashMap<Tile,Integer> to a TreeMap<Tile,Integer>.
 ```
-public void analyze() {
+// a comparator using generic type
+class ValueComparator<K, V extends Comparable<V>> implements Comparator<K>{
+    HashMap<K, V> map = new HashMap<K, V>();
+        
+    public ValueComparator(HashMap<K, V> map){
+        this.map.putAll(map);
+    }
 
-    // Event files
-    List<String> eventFiles = EventManager.getInstance().getAllEventDataFiles();
-
-    // Count the number of event files...this should correspond to the number of games..
-    numberOfEventFiles = eventFiles.size() ;
-
-    // Spin through our event files, one at a time looking for the events we are concerned with
-    for (String eventFile : eventFiles) {
-
-        // Start with no tiles played/counted
-        //   * Each file represents a game
-        //   * Each game contains multiple rounds
-        // Reset these values at the load of each event file.
-        tilesPlayedInGame = 0 ;
-        tilesPlayedInRound = 0 ;
-
-        // Now, let's spin through all the Events in file
-        List<Event> events = EventManager.getInstance().getAllEventsForDataFile(eventFile);
-        for (Event event : events) {
-
-            // Let's switch on the EventType so we can process the EventTypes that we are interested in
-            switch ( event.type ) {
-
-                // The WIN_A_GAME event identifies the Player that won the Game
-                case WIN_A_GAME: {
-                    Player player = event.player;
-                    if (playersThatWonAGame.containsKey(player)) {
-                        playersThatWonAGame.put(player, playersThatWonAGame.get(player) + 1);
-                    } else {
-                        playersThatWonAGame.put(event.player, 1);
-                    }
-                    listTilesPlayedInGame.add(tilesPlayedInGame);
-                }
-                break;
-
-                // The WIN_A_ROUND type events all indicate the ways that a Round can be won, in this
-                //   case, by an EMPTY_TRAY and BY_FEWEST_TILES remaining in the tray.
-                case WIN_A_ROUND_BY_EMPTY_TRAY:
-                case WIN_A_ROUND_BY_FEWEST_TILES:
-                    {
-                        Player player = event.player;
-                        if (playersThatWonARound.containsKey(player)) {
-                            playersThatWonARound.put(player, playersThatWonARound.get(player) + 1);
-                        } else {
-                            playersThatWonARound.put(player, 1);
-                        }
-
-                        // Queue up the count of tiles played in a round into our queue and
-                        // reset the tiles played in a Round count since this round has been won
-                        listTilesPlayedInRound.add(tilesPlayedInRound);
-                        tilesPlayedInRound = 0 ;
-                    }
-                break;
-
-                case PLACE_A_TILE:
-                    {
-                        // Every time a tile is played, we bump the Round and Game counts
-                        tilesPlayedInRound++;
-                        tilesPlayedInGame++;
-
-                        // Let's us keep track of the tiles played
-                        Tile tile = event.tile;
-                        if (tilesPlayed.containsKey(tile)) {
-                            tilesPlayed.put(tile, tilesPlayed.get(tile) + 1);
-                        } else {
-                            tilesPlayed.put(tile, 1);
-                        }
-                    }
-                break;
-
-                case TRIPLE_ZERO_BONUS:
-                case TRIPLE_PLAY_BONUS:
-                case HIGHEST_TILE_START:
-                    {
-                        // These three are the ways that we can start a game
-                        Tile tile = event.tile;
-                        if (startingTilesPlayed.containsKey(tile)) {
-                            startingTilesPlayed.put(tile, startingTilesPlayed.get(tile) + 1);
-                        } else {
-                            startingTilesPlayed.put(tile, 1);
-                        }
-                    }
-                    break;
-
-                case START_A_GAME:
-                    // How many games have we played?
-                    numberOfGamesPlayed++;
-                    break;
-
-                case START_A_ROUND:
-                    // How many rounds have we played?
-                    numberOfRoundsPlayed++;
-                    break;
-            }
-        }
+    @Override
+    public int compare(K s1, K s2) {
+    int order = -map.get(s1).compareTo(map.get(s2));
+    if ( order == 0 ) order = -1 ;
+       return order ;
     }
 }
 ```
+Now, to take advantage of this new class, we define the type specific Comparator by instantiating the Generic ValueComparator using the Types we desire.  For example, see the following instantiation:
+```
+    Comparator<Player> playerComparator = new ValueComparator<Player, Integer>(playersThatWonARound);
+```
+The _playerComparator_ now will allow us to compare the values associated with a HashMap element as it's added to a TreeMap.  This comparison defines the order in which these elements are added.  The - or + value of the comparison will define the order, ascending or descending, that the final elements are ordered in.
+_Note:  Please take note of the '( order == 0 )' line in the actual comparator code.  This is necessary because without it, only elements with unique values will be added.  And, only the first one encountered would be added.  When the order is 0, it indicates equality.  So, we change it to -1 to place the elements with the same value in descending order._
+The complete method of how the Comparator is utilized can be seen in the following code.
+```
+public String roundsWonByAPlayer() {
+
+    Comparator<Player> playerComparator = new ValueComparator<Player, Integer>(playersThatWonARound);
+
+    TreeMap<Player, Integer> sortedPlayers = new TreeMap<Player, Integer>(playerComparator);
+    sortedPlayers.putAll(playersThatWonARound);
+
+    StringBuilder strRoundsWonByPlayer = new StringBuilder(100).append("Rounds won by players:\n");
+
+    Set set = playersThatWonARound.entrySet() ;
+    Iterator it = set.iterator();
+    while ( it.hasNext() ) {
+        Map.Entry me = (Map.Entry)it.next();
+        Player player = (Player)me.getKey();
+        strRoundsWonByPlayer.append(String.format("  Player '%s' has won %d times.\n", player.getName(), me.getValue()));
+    }
+    return strRoundsWonByPlayer.toString();
+}
+```
+# Conclusion
+So, we can now see how cumbersome it is to analyze the data produced by gameplay in a manual way.  For each query, a new block of code needs to be added.  And the Events that need to be examined must be added to the switch-case and values accounted for.  It would be incredible if we could get this data into a better form, into a better framework, that allows us to query the data on demand.  Adding a new query, and changing the sort order of the data should be greatly simplified for us to be more effective in guiding gameplay later. 
