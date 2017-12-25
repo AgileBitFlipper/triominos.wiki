@@ -9,50 +9,50 @@ _Note: This is probably the least efficient way of doing this, as a database wou
 Lucky for us, we have just such a class already; the EventManager class.  We can extend this class to include the methods needed to process our serialized POJO files in the manner we need.  The following code snippets show how we can utilize the EventManager to help us achieve our goals of getting back every Event for every Game we've played.
 
 ```
-    public List<String> getAllEventDataFiles() {
-        List<String> eventFiles = new ArrayList<String>();
-        File index = new File(EVENT_OBJECT_PATH);
-        String[] entries = index.list();
-        for (String s : entries) {
-            File currentFile = new File(index.getPath(), s);
-            String filename = currentFile.getName();
-            // todo: can we be smarter about this with a file system call that takes a mask?
-            if (filename.startsWith(EVENT_OBJECT_FILE_PREFIX) &&
-                    filename.endsWith((EVENT_OBJECT_FILE_EXTENSION)))
-                eventFiles.add(currentFile.getAbsolutePath());
-        }
-        return eventFiles;
+public List<String> getAllEventDataFiles() {
+    List<String> eventFiles = new ArrayList<String>();
+    File index = new File(EVENT_OBJECT_PATH);
+    String[] entries = index.list();
+    for (String s : entries) {
+        File currentFile = new File(index.getPath(), s);
+        String filename = currentFile.getName();
+        // todo: can we be smarter about this with a file system call that takes a mask?
+        if (filename.startsWith(EVENT_OBJECT_FILE_PREFIX) &&
+                filename.endsWith((EVENT_OBJECT_FILE_EXTENSION)))
+            eventFiles.add(currentFile.getAbsolutePath());
     }
+    return eventFiles;
+}
 ```
 This first method, _getAllEventDataFiles()_, is pretty straight forward.  It builds a List of String values that represent the absolute path to each and every Event data file.  The Event data folder, _logs_, is scanned and every file found is returned.  That list of files is scanned, one at a time to see if the filename starts with "events" and ends with "ser".  This makes sure we are only trying to process our serialized POJO files.  If one is found, it is added to the list we will return. 
 ```
-    public List<Event> getAllEventsForDataFile(String dataFile) {
+public List<Event> getAllEventsForDataFile(String dataFile) {
 
-        // The event list to return
-        List<Event> evtList = new ArrayList<Event>();
+    // The event list to return
+    List<Event> evtList = new ArrayList<Event>();
 
+    try {
+        FileInputStream fis = new FileInputStream(dataFile);
+        ObjectInputStream ois = new ObjectInputStream(fis);
         try {
-            FileInputStream fis = new FileInputStream(dataFile);
-            ObjectInputStream ois = new ObjectInputStream(fis);
-            try {
-                Event evt;
-                while ( ( evt = (Event) ois.readObject() ) != null ) {
-                    evtList.add(evt);
-                }
-            } catch (EOFException eof) {
-                Log.Error(String.format("  Reading of event log %s is complete.", dataFile));
+            Event evt;
+            while ( ( evt = (Event) ois.readObject() ) != null ) {
+                evtList.add(evt);
             }
-            ois.close();
-            fis.close();
-        } catch (FileNotFoundException e) {
-            Log.Error(String.format("  Error event serialization file, %s, not found", dataFile));
-        } catch (IOException e) {
-            Log.Error("  Error initializing event stream:\n" + e.getMessage());
-        } catch (ClassNotFoundException cnfe ) {
-            Log.Error("  Class not found in event stream:\n" + cnfe.getMessage());
+        } catch (EOFException eof) {
+            Log.Error(String.format("  Reading of event log %s is complete.", dataFile));
         }
-        return evtList ;
+        ois.close();
+        fis.close();
+    } catch (FileNotFoundException e) {
+        Log.Error(String.format("  Error event serialization file, %s, not found", dataFile));
+    } catch (IOException e) {
+        Log.Error("  Error initializing event stream:\n" + e.getMessage());
+    } catch (ClassNotFoundException cnfe ) {
+        Log.Error("  Class not found in event stream:\n" + cnfe.getMessage());
     }
+    return evtList ;
+}
 ```
 This second method will take that list of Event files and will open it to extract the serialized POJO Event records.  The list of Events will be returned to the caller.  This list is the final list that we will process looking for the Events that we deem important for our analysis.
 _Note:  Again, you can see how inefficient that this process is, and how using a database would be more appropriate for this type of data analysis.  Just one more reason to move this analysis to an appropriate framework moving forward.  But, we still or going to continue to do this for illustration of our point.
@@ -62,71 +62,71 @@ Now that we have the complete list of Events per Game, we can start to sample th
 ## Looking At An Event
 We start by going through each Event, and only triggering off of the EventType of WIN_A_GAME.  When that Event is found, the Player is extracted from the event and added to a HashMap<Player,Integer> with the Player being the key, and the number of times that Player has won a game.  In order for Player to be used as a Key in a HashMap, we have to override the equals() method and the hashcode() method.  This is due to the complexity of the Player object.  A hash is computed for the Player object that extends beyond just the name.  We are only concerned about how many times 'Player A' has won the game, not a single instance of 'Player A'.  So, the following code snippets provide you with a sense of how to override these methods, and how they impact our results.
 ```
-    /**
-     * We need this for HashMap to work correctly for a Player.
-     * The name is the only really relevant field for a player of a game.
-     * @return hash of the Player's name
-     */
-    public int hashCode() {
-        return name.hashCode();
-    }
+/**
+ * We need this for HashMap to work correctly for a Player.
+ * The name is the only really relevant field for a player of a game.
+ * @return hash of the Player's name
+ */
+public int hashCode() {
+    return name.hashCode();
+}
 
-    /**
-     * We need this for HashMap to work when using a Player as a key
-     * @param o - Object to compare this against
-     * @return true if names are the same, false otherwise
-     */
-    public boolean equals(Object o) {
-        if ((o instanceof Player) && ((Player) o).getName().equals(name))
-            return true;
-        return false;
-    }
+/**
+ * We need this for HashMap to work when using a Player as a key
+ * @param o - Object to compare this against
+ * @return true if names are the same, false otherwise
+ */
+public boolean equals(Object o) {
+    if ((o instanceof Player) && ((Player) o).getName().equals(name))
+        return true;
+    return false;
+}
 ```
 ## Aggregating The Event Data
 Now that we can be sure that we can utilize a HashMap<Player,Integer> for the Player, we can setup our method that will perform the aggregation.  The following code demonstrates how we can filter out the EventType that we need, and use that Event record to record the proper data in the HashMap for a winning event.
 You can see how the code looks at every Event from every POJO event file and stops only on EventType.WIN_A_GAME events.  A check is made to the HashMap to see if the Player from this Event has already been added.  If it has, the win count is incremented by one(1).  If there isn't an entry for this Player in the HashMap, a new one is created and a single Integer value of one(1) is provided as the value.
 ```
-    public String gamesWonByPlayers() {
+public String gamesWonByPlayers() {
 
-        HashMap<Player, Integer> playersThatWon = new HashMap<Player, Integer>();
+    HashMap<Player, Integer> playersThatWon = new HashMap<Player, Integer>();
 
-        // Event files
-        List<String> eventFiles = EventManager.getInstance().getAllEventDataFiles();
-        for ( String eventFile : eventFiles ) {
+    // Event files
+    List<String> eventFiles = EventManager.getInstance().getAllEventDataFiles();
+    for ( String eventFile : eventFiles ) {
 
-            // Events in file
-            List<Event> events = EventManager.getInstance().getAllEventsForDataFile(eventFile);
-            for ( Event event : events ) {
+        // Events in file
+        List<Event> events = EventManager.getInstance().getAllEventsForDataFile(eventFile);
+        for ( Event event : events ) {
 
-                // If we have a WIN_A_GAME event
-                if ( event.type == EventType.WIN_A_GAME ) {
+            // If we have a WIN_A_GAME event
+            if ( event.type == EventType.WIN_A_GAME ) {
 
-                    Player player = event.player ;
-                    if ( playersThatWon.containsKey(player) ) {
+                Player player = event.player ;
+                if ( playersThatWon.containsKey(player) ) {
 
-                        playersThatWon.put(player,playersThatWon.get(player) + 1 ) ;
+                    playersThatWon.put(player,playersThatWon.get(player) + 1 ) ;
 
-                    } else {
-                        playersThatWon.put(event.player, 1);
-                    }
+                } else {
+                    playersThatWon.put(event.player, 1);
                 }
             }
         }
-...
     }
+...
+}
 ```
 ## Displaying The Results
 Now that we have a HashMap with each Player and their total wins accumulated, we can construct the String that will be used to provide this information.  In this case, we use a StringBuilder to help speed up construction of the return String.  For each Player in the HashMap, using keySet() to return the Set of Players, the number of wins is retrieved, along with the name, to build the winning string.  
 _Note: It would be far more efficient to sort the result set so that the Player that wins the most would appear at the top, and the winners would descend in score to the bottom of the list.  This can be left as an exercise for the reader.
 ```
 ...
-        StringBuilder strGamesWonByPlayer = new StringBuilder(100).append("Games won by players:\n");
-        Set<Player> players = playersThatWon.keySet() ;
-        for ( Player player : players ) {
-            Integer wonGames = playersThatWon.get(player);
-            strGamesWonByPlayer.append(String.format("  Player %s has one %d times.\n", player.getName(), wonGames));
-        }
-        return strGamesWonByPlayer.toString();
+StringBuilder strGamesWonByPlayer = new StringBuilder(100).append("Games won by players:\n");
+Set<Player> players = playersThatWon.keySet() ;
+for ( Player player : players ) {
+    Integer wonGames = playersThatWon.get(player);
+    strGamesWonByPlayer.append(String.format("  Player %s has one %d times.\n", player.getName(), wonGames));
+}
+return strGamesWonByPlayer.toString();
 ```
 What we wind up with is a result like the following:
 Games won by players:
