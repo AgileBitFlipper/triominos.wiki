@@ -149,3 +149,107 @@ Here is a small list of queries that I've implemented programmatically in the tr
 * How many times has a Tile been used to start a Round?
 * What is the average number of tiles played in a Round?
 * What is the highest number of tiles played in a Round?
+# What Does A Hard-Coded Query With POJO Event Files Look Like
+To properly analyze the Event data, we first have to ingest it.  The easiest way to do this is find all Event POJO files, load up each one, and scan for the needed data one Event at a time.  When you encounter an Event that you are interested in, you collect the necessary data from it, and queue it up for later.
+Queries can be performed in two different ways; process each individually, or process them together but only show the ones that you desire.  After trying both ways, I have chosen to move forward with the latter, and some code snippets are shown below.  I've chosen to implement the queries mentioned above, and this is the code that is needed to collect the raw data.
+```
+public void analyze() {
+
+    // Event files
+    List<String> eventFiles = EventManager.getInstance().getAllEventDataFiles();
+
+    // Count the number of event files...this should correspond to the number of games..
+    numberOfEventFiles = eventFiles.size() ;
+
+    // Spin through our event files, one at a time looking for the events we are concerned with
+    for (String eventFile : eventFiles) {
+
+        // Start with no tiles played/counted
+        //   * Each file represents a game
+        //   * Each game contains multiple rounds
+        // Reset these values at the load of each event file.
+        tilesPlayedInGame = 0 ;
+        tilesPlayedInRound = 0 ;
+
+        // Now, let's spin through all the Events in file
+        List<Event> events = EventManager.getInstance().getAllEventsForDataFile(eventFile);
+        for (Event event : events) {
+
+            // Let's switch on the EventType so we can process the EventTypes that we are interested in
+            switch ( event.type ) {
+
+                // The WIN_A_GAME event identifies the Player that won the Game
+                case WIN_A_GAME: {
+                    Player player = event.player;
+                    if (playersThatWonAGame.containsKey(player)) {
+                        playersThatWonAGame.put(player, playersThatWonAGame.get(player) + 1);
+                    } else {
+                        playersThatWonAGame.put(event.player, 1);
+                    }
+                    listTilesPlayedInGame.add(tilesPlayedInGame);
+                }
+                break;
+
+                // The WIN_A_ROUND type events all indicate the ways that a Round can be won, in this
+                //   case, by an EMPTY_TRAY and BY_FEWEST_TILES remaining in the tray.
+                case WIN_A_ROUND_BY_EMPTY_TRAY:
+                case WIN_A_ROUND_BY_FEWEST_TILES:
+                    {
+                        Player player = event.player;
+                        if (playersThatWonARound.containsKey(player)) {
+                            playersThatWonARound.put(player, playersThatWonARound.get(player) + 1);
+                        } else {
+                            playersThatWonARound.put(player, 1);
+                        }
+
+                        // Queue up the count of tiles played in a round into our queue and
+                        // reset the tiles played in a Round count since this round has been won
+                        listTilesPlayedInRound.add(tilesPlayedInRound);
+                        tilesPlayedInRound = 0 ;
+                    }
+                break;
+
+                case PLACE_A_TILE:
+                    {
+                        // Every time a tile is played, we bump the Round and Game counts
+                        tilesPlayedInRound++;
+                        tilesPlayedInGame++;
+
+                        // Let's us keep track of the tiles played
+                        Tile tile = event.tile;
+                        if (tilesPlayed.containsKey(tile)) {
+                            tilesPlayed.put(tile, tilesPlayed.get(tile) + 1);
+                        } else {
+                            tilesPlayed.put(tile, 1);
+                        }
+                    }
+                break;
+
+                case TRIPLE_ZERO_BONUS:
+                case TRIPLE_PLAY_BONUS:
+                case HIGHEST_TILE_START:
+                    {
+                        // These three are the ways that we can start a game
+                        Tile tile = event.tile;
+                        if (startingTilesPlayed.containsKey(tile)) {
+                            startingTilesPlayed.put(tile, startingTilesPlayed.get(tile) + 1);
+                        } else {
+                            startingTilesPlayed.put(tile, 1);
+                        }
+                    }
+                    break;
+
+                case START_A_GAME:
+                    // How many games have we played?
+                    numberOfGamesPlayed++;
+                    break;
+
+                case START_A_ROUND:
+                    // How many rounds have we played?
+                    numberOfRoundsPlayed++;
+                    break;
+            }
+        }
+    }
+}
+```
